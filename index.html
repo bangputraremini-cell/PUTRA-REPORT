@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PUTRA (EDITOR) | KALYSSA EDIBLE PRINT</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #000000; color: #fbbf24; }
+        .card { background: #111111; border: 1px solid #333333; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.5); }
+        .btn-primary { background-color: #fbbf24; color: #000000; transition: all 0.2s; }
+        .btn-primary:hover { background-color: #f59e0b; transform: translateY(-1px); }
+        .btn-success { background-color: #10b981; color: white; }
+        .btn-success:hover { background-color: #059669; }
+        input { background-color: #1a1a1a; border: 1px solid #444444; padding: 0.5rem; border-radius: 6px; width: 100%; color: #fbbf24; }
+        input:focus { outline: 2px solid #fbbf24; border-color: transparent; }
+        label { font-size: 0.875rem; font-weight: 600; color: #a1a1aa; margin-bottom: 0.25rem; display: block; }
+        ::-webkit-calendar-picker-indicator { filter: invert(1); } /* Make time picker icon visible on dark */
+    </style>
+</head>
+<body class="p-4 md:p-8">
+    <div class="max-w-4xl mx-auto">
+        <!-- Header -->
+        <header class="text-center mb-8">
+            <h1 class="text-3xl md:text-4xl font-black text-yellow-400">PUTRA (EDITOR)</h1>
+            <p class="text-gray-400 font-medium tracking-[0.3em] uppercase text-sm mt-2">KALYSSA EDIBLE PRINT</p>
+            <div class="h-1 w-24 bg-yellow-400 mx-auto mt-4 rounded-full"></div>
+        </header>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <!-- Form Jam Kerja -->
+            <div class="card p-6 md:col-span-1">
+                <h2 class="text-lg font-bold mb-4 flex items-center gap-2 text-yellow-400">
+                    <span>??</span> Jam Kerja
+                </h2>
+                <div class="space-y-4">
+                    <div>
+                        <label>Mulai Bekerja</label>
+                        <input type="time" id="jamMulai">
+                    </div>
+                    <div>
+                        <label>Selesai Bekerja</label>
+                        <input type="time" id="jamSelesai">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Input Tugas -->
+            <div class="card p-6 md:col-span-2">
+                <h2 class="text-lg font-bold mb-4 flex items-center gap-2 text-yellow-400">
+                    <span>??</span> Detail Tugas Harian
+                </h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                    <div>
+                        <label>Waktu Order</label>
+                        <input type="time" id="waktuOrder">
+                    </div>
+                    <div>
+                        <label>Customer</label>
+                        <input type="text" id="namaCustomer" placeholder="Nama Customer" class="placeholder-gray-600">
+                    </div>
+                    <div>
+                        <label>Respon Editor</label>
+                        <input type="time" id="waktuRespon">
+                    </div>
+                    <div>
+                        <label>Waktu ACC Admin</label>
+                        <input type="time" id="waktuAcc">
+                    </div>
+                </div>
+                <button onclick="tambahTugas()" class="w-full btn-primary py-3 rounded-lg font-black uppercase tracking-wider">
+                    + Tambah Daftar ACC
+                </button>
+            </div>
+        </div>
+
+        <!-- Tabel Daftar Tugas -->
+        <div class="card mt-6 overflow-hidden">
+            <div class="p-4 bg-zinc-900 border-b border-zinc-800 flex justify-between items-center">
+                <h2 class="font-bold text-yellow-400">Riwayat Tugas ACC</h2>
+                <span id="counter" class="bg-yellow-400 text-black px-3 py-1 rounded-full text-sm font-black">0 Tugas</span>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm text-left">
+                    <thead class="bg-zinc-900 text-gray-400 uppercase text-xs">
+                        <tr>
+                            <th class="px-4 py-4">Waktu Order</th>
+                            <th class="px-4 py-4">Customer</th>
+                            <th class="px-4 py-4">Respon</th>
+                            <th class="px-4 py-4">ACC Admin</th>
+                            <th class="px-4 py-4">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabelBody">
+                        <!-- Data dimasukkan via JS -->
+                    </tbody>
+                </table>
+            </div>
+            <div class="p-5 bg-zinc-900 border-t border-zinc-800 flex justify-between items-center">
+                <span class="font-bold text-gray-400 uppercase tracking-widest">Total Honor Hari Ini:</span>
+                <span id="totalHonor" class="text-2xl font-black text-yellow-400">Rp 0</span>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="mt-8 flex flex-wrap gap-4 justify-center">
+            <button onclick="downloadPNG()" class="bg-green-600 hover:bg-green-700 text-white px-8 py-3 rounded-xl font-bold shadow-lg flex items-center gap-2 transition-all">
+                ?? UNDUH PNG
+            </button>
+            <button onclick="copyText()" class="bg-zinc-800 hover:bg-zinc-700 text-yellow-400 border border-yellow-400/30 px-8 py-3 rounded-xl font-bold shadow-lg flex items-center gap-2 transition-all">
+                ?? SALIN TEKS
+            </button>
+            <button onclick="resetData()" class="bg-transparent hover:bg-red-900/20 text-red-500 px-8 py-3 rounded-xl font-bold border border-red-900/50 transition-all">
+                ?? RESET
+            </button>
+        </div>
+
+        <!-- Hidden Canvas for PNG Generation -->
+        <canvas id="reportCanvas" style="display:none;"></canvas>
+    </div>
+
+    <script>
+        let daftarTugas = [];
+        const honorPerTugas = 7000;
+
+        function tambahTugas() {
+            const order = document.getElementById('waktuOrder').value;
+            const customer = document.getElementById('namaCustomer').value;
+            const respon = document.getElementById('waktuRespon').value;
+            const acc = document.getElementById('waktuAcc').value;
+
+            if(!order || !customer || !respon || !acc) {
+                alert("Mohon lengkapi data tugas!");
+                return;
+            }
+
+            const tugas = {
+                id: Date.now(),
+                order,
+                customer,
+                respon,
+                acc
+            };
+
+            daftarTugas.push(tugas);
+            renderTabel();
+            
+            // Reset input fields
+            document.getElementById('waktuOrder').value = '';
+            document.getElementById('namaCustomer').value = '';
+            document.getElementById('waktuRespon').value = '';
+            document.getElementById('waktuAcc').value = '';
+        }
+
+        function hapusTugas(id) {
+            daftarTugas = daftarTugas.filter(t => t.id !== id);
+            renderTabel();
+        }
+
+        function renderTabel() {
+            const body = document.getElementById('tabelBody');
+            body.innerHTML = '';
+            
+            daftarTugas.forEach(t => {
+                const row = `
+                    <tr class="border-b border-zinc-800 hover:bg-zinc-800/50">
+                        <td class="px-4 py-4 text-gray-300">${t.order}</td>
+                        <td class="px-4 py-4 font-bold text-yellow-400">${t.customer}</td>
+                        <td class="px-4 py-4 text-blue-400">${t.respon}</td>
+                        <td class="px-4 py-4 text-green-400 font-bold">${t.acc}</td>
+                        <td class="px-4 py-4">
+                            <button onclick="hapusTugas(${t.id})" class="text-red-500 hover:text-red-400 underline text-xs">Hapus</button>
+                        </td>
+                    </tr>
+                `;
+                body.innerHTML += row;
+            });
+
+            const total = daftarTugas.length;
+            const honor = total * honorPerTugas;
+            
+            document.getElementById('counter').innerText = `${total} Tugas`;
+            document.getElementById('totalHonor').innerText = `Rp ${honor.toLocaleString('id-ID')}`;
+        }
+
+        function generateLaporanText() {
+            const jamMulai = document.getElementById('jamMulai').value || '--:--';
+            const jamSelesai = document.getElementById('jamSelesai').value || '--:--';
+            const tgl = new Date().toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+            
+            let txt = `? LAPORAN HARIAN EDITOR ?\nPUTRA (EDITOR) | KALYSSA EDIBLE PRINT\n`;
+            txt += `Tanggal: ${tgl}\n`;
+            txt += `===================================\n`;
+            txt += `Jam Kerja: ${jamMulai} s/d ${jamSelesai}\n`;
+            txt += `Jumlah ACC Tugas: ${daftarTugas.length}\n`;
+            txt += `Total Honor: Rp ${(daftarTugas.length * honorPerTugas).toLocaleString('id-ID')}\n`;
+            txt += `===================================\n\n`;
+            txt += `DETAIL TUGAS:\n`;
+            
+            daftarTugas.forEach((t, i) => {
+                txt += `${i+1}. [Order: ${t.order}] - ${t.customer}\n`;
+                txt += `   Respon: ${t.respon} | ACC: ${t.acc}\n`;
+            });
+            
+            return txt;
+        }
+
+        function copyText() {
+            const text = generateLaporanText();
+            const el = document.createElement('textarea');
+            el.value = text;
+            document.body.appendChild(el);
+            el.select();
+            document.execCommand('copy');
+            document.body.removeChild(el);
+            alert("Laporan berhasil disalin ke clipboard!");
+        }
+
+        function downloadPNG() {
+            const canvas = document.getElementById('reportCanvas');
+            const ctx = canvas.getContext('2d');
+            
+            const rowHeight = 35;
+            const headerHeight = 260;
+            canvas.width = 600;
+            canvas.height = headerHeight + (daftarTugas.length * rowHeight) + 120;
+
+            // Background Hitam
+            ctx.fillStyle = "#000000";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Border Kuning
+            ctx.strokeStyle = "#fbbf24";
+            ctx.lineWidth = 6;
+            ctx.strokeRect(15, 15, canvas.width-30, canvas.height-30);
+
+            // Header
+            ctx.fillStyle = "#fbbf24";
+            ctx.font = "black 28px Arial";
+            ctx.textAlign = "center";
+            ctx.fillText("LAPORAN HARIAN EDITOR", 300, 65);
+            
+            ctx.fillStyle = "#a1a1aa";
+            ctx.font = "bold 16px Arial";
+            ctx.fillText("PUTRA (EDITOR) | KALYSSA EDIBLE PRINT", 300, 95);
+
+            // Garis Pembatas
+            ctx.strokeStyle = "#333333";
+            ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.moveTo(50, 115); ctx.lineTo(550, 115); ctx.stroke();
+
+            // Metadata
+            ctx.textAlign = "left";
+            ctx.fillStyle = "#ffffff";
+            ctx.font = "14px Arial";
+            const jamMulai = document.getElementById('jamMulai').value || '--:--';
+            const jamSelesai = document.getElementById('jamSelesai').value || '--:--';
+            const tgl = new Date().toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+
+            ctx.fillStyle = "#fbbf24"; ctx.fillText(`TANGGAL`, 50, 150);
+            ctx.fillStyle = "#ffffff"; ctx.fillText(`: ${tgl}`, 150, 150);
+            
+            ctx.fillStyle = "#fbbf24"; ctx.fillText(`JAM KERJA`, 50, 175);
+            ctx.fillStyle = "#ffffff"; ctx.fillText(`: ${jamMulai} s/d ${jamSelesai}`, 150, 175);
+            
+            ctx.fillStyle = "#fbbf24"; ctx.fillText(`JUMLAH ACC`, 50, 200);
+            ctx.fillStyle = "#ffffff"; ctx.fillText(`: ${daftarTugas.length} Tugas`, 150, 200);
+            
+            ctx.font = "bold 20px Arial";
+            ctx.fillStyle = "#fbbf24";
+            ctx.fillText(`TOTAL HONOR : Rp ${(daftarTugas.length * honorPerTugas).toLocaleString('id-ID')}`, 50, 240);
+
+            // Table Header
+            ctx.fillStyle = "#fbbf24";
+            ctx.fillRect(40, 270, 520, 35);
+            ctx.fillStyle = "#000000";
+            ctx.font = "bold 13px Arial";
+            ctx.fillText("WAKTU", 55, 293);
+            ctx.fillText("CUSTOMER", 130, 293);
+            ctx.fillText("RESPON", 360, 293);
+            ctx.fillText("ACC", 490, 293);
+
+            // Table Content
+            ctx.font = "13px Arial";
+            daftarTugas.forEach((t, i) => {
+                const y = 330 + (i * rowHeight);
+                ctx.fillStyle = "#ffffff";
+                ctx.fillText(t.order, 55, y);
+                ctx.fillStyle = "#fbbf24";
+                ctx.fillText(t.customer.substring(0, 22), 130, y);
+                ctx.fillStyle = "#60a5fa";
+                ctx.fillText(t.respon, 360, y);
+                ctx.fillStyle = "#4ade80";
+                ctx.fillText(t.acc, 490, y);
+                
+                ctx.strokeStyle = "#222222";
+                ctx.beginPath(); ctx.moveTo(40, y + 10); ctx.lineTo(560, y + 10); ctx.stroke();
+            });
+
+            // Footer
+            ctx.fillStyle = "#444444";
+            ctx.font = "italic 11px Arial";
+            ctx.textAlign = "center";
+            ctx.fillText("Laporan ini dihasilkan secara otomatis oleh Aplikasi PUTRA EDITOR", 300, canvas.height - 40);
+
+            const link = document.createElement('a');
+            link.download = `PUTRA_EDITOR_REPORT_${Date.now()}.png`;
+            link.href = canvas.toDataURL("image/png");
+            link.click();
+        }
+
+        function resetData() {
+            if(confirm("Hapus semua data input hari ini?")) {
+                daftarTugas = [];
+                document.getElementById('jamMulai').value = '';
+                document.getElementById('jamSelesai').value = '';
+                renderTabel();
+            }
+        }
+    </script>
+</body>
+</html>
